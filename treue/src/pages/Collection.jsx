@@ -149,7 +149,8 @@ export default function Collection() {
           {cutTabs.map(t => <button key={t.id} className="c-tab" aria-pressed={f.tab === t.id} onClick={() => set('tab', t.id)}>{t.label}<sup>{t.count}</sup></button>)}
         </nav>
         <div className="c-main">
-          <NewIn items={products.filter(p => p.isNew)} onOpen={open} />
+          {/* New In only on the unfiltered view, so a chosen category/filter shows its results straight away */}
+          {!dirty && <NewIn items={products.filter(p => p.isNew)} onOpen={open} />}
           <div className="c-bar" role="search">
             <label className="c-search"><Search size={16} /><span className="sr">Search gloves</span><input type="search" placeholder="Search gloves" value={f.q} onChange={e => set('q', e.target.value)} /></label>
             <select className="c-sel" aria-label="Filter by colour" value={f.color} onChange={e => set('color', e.target.value)}><option value="">All colours</option>{colorOptions.map(c => <option key={c}>{c}</option>)}</select>
