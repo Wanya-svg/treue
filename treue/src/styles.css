@@ -7,6 +7,11 @@ h2.display{font-size:clamp(2.8rem,7vw,7rem)}.label{font-size:12px;font-weight:70
 .blaze{background:var(--blaze);color:var(--ink)}.volt{background:var(--volt);color:var(--ink)}.line{border:1px solid #fff6}.line:hover{background:#fff;color:var(--ink)}.dark{background:var(--ink);color:var(--volt)}
 .nav{position:fixed;inset:0 0 auto;z-index:30;height:80px;display:flex;align-items:center;justify-content:space-between;padding:0 4vw;transition:.35s}.nav.solid{background:#0A0B10ee;border-bottom:1px solid #fff1}.nav.hide{transform:translateY(-100%)}
 .logo{font:32px Anton,sans-serif}.logo i{color:var(--volt);font-style:normal}.nav nav{display:flex;gap:44px;font-size:12px;font-weight:700;letter-spacing:.2em}.nav nav a{position:relative;padding:8px 0}.nav nav span{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--volt)}.burger{display:none}
+/* nav readability over bright hero video */
+.nav:not(.solid){background:linear-gradient(180deg,#0A0B10e6 0,#0A0B10aa 55%,#0A0B1000 100%);height:96px;align-items:flex-start;padding-top:22px}
+.nav:not(.solid) nav{font-size:14px;font-weight:800;color:#fff;text-shadow:0 1px 10px #000c,0 0 2px #000}
+.nav:not(.solid) .logo{text-shadow:0 1px 10px #000c}
+.nav:not(.solid) nav span{height:4px;box-shadow:0 0 12px #CCFF0099}
 .menu{position:fixed;inset:0;z-index:40;background:var(--blaze);color:var(--ink);display:flex;flex-direction:column;justify-content:center;padding:8vw;font-size:3.5rem}.menu button{position:absolute;top:24px;right:24px;color:var(--ink)}
 .loader{position:fixed;inset:0;z-index:100;background:var(--ink);overflow:hidden}
 .loader-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
