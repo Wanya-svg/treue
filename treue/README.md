@@ -10,3 +10,17 @@ Apni files yahan rakho (naam exactly same):
 src/data.js mein names, prices, WhatsApp number aur RING_BG (ring video ka background colour) badlo.
 Collection aur Blog abhi placeholder pages hain.
 Styling plain CSS mein hai (src/styles.css).
+
+## Phase 4–5: Collection, Blog, Post, 404 (added)
+Naye files (Home, Layout, data.js, styles.css ko nahi chheda):
+- src/pages/Collection.jsx — tabs, search, colour/size/sort filters, New In rail, quick view (/collection?glove=slug), WhatsApp enquiry
+- src/pages/Blog.jsx, Post.jsx (/blog/:slug), NotFound.jsx, GloveImg.jsx, pages.css
+- src/content/catalog.js (products, built from src/data.js), src/content/posts.js (6 demo posts)
+- src/main.jsx: sirf placeholder routes ko lazy-loaded real pages se replace kiya.
+
+## Placeholder content (replace before launch)
+- Product names, prices, WhatsApp number (src/data.js)
+- Cuts, colours, sizes, new/featured flags, descriptions (src/content/catalog.js, SPEC)
+- All 6 blog posts, pull quotes, "related gloves" (src/content/posts.js)
+- Missing files: public/videos/*.mp4, public/images/gloves/*.png (labelled placeholders show until added), public/images/posters/ (not used by Home yet)
+- Colour swatches under tiles stay hidden until real variants are added to `variants`.

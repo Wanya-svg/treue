@@ -1,6 +1,6 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Routes, Route, useLocation, Link } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
 import { motion, MotionConfig } from 'motion/react'
 import Lenis from 'lenis'
 import { gsap } from 'gsap'
@@ -10,7 +10,10 @@ import { Nav, Footer, Preloader, Cursor } from './Layout'
 import './styles.css'
 gsap.registerPlugin(ScrollTrigger)
 
-const Soon = ({ title }) => <section className="soon"><h1 className="display">{title}</h1><p>Next phase mein banega.</p><Link className="btn blaze" to="/">BACK HOME</Link></section>
+const Collection = lazy(() => import('./pages/Collection'))
+const Blog = lazy(() => import('./pages/Blog'))
+const Post = lazy(() => import('./pages/Post'))
+const NotFound = lazy(() => import('./pages/NotFound'))
 
 function App() {
   const { pathname } = useLocation()
@@ -28,12 +31,13 @@ function App() {
     <Preloader /><Cursor /><Nav />
     <main key={pathname}>
       <motion.div className="wipe" initial={{ x: '0%' }} animate={{ x: '130%' }} transition={{ duration: .8, ease: [.76,0,.24,1] }} />
-      <Routes>
+      <Suspense fallback={null}><Routes>
         <Route path="/" element={<Home />} />
-        <Route path="/collection" element={<Soon title="COLLECTION" />} />
-        <Route path="/blog" element={<Soon title="BLOG" />} />
-        <Route path="*" element={<Soon title="404" />} />
-      </Routes>
+        <Route path="/collection" element={<Collection />} />
+        <Route path="/blog" element={<Blog />} />
+        <Route path="/blog/:slug" element={<Post />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes></Suspense>
       <Footer />
     </main>
   </MotionConfig>
