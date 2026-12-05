@@ -8,6 +8,25 @@ const HEX = {
 }
 const ALL = [7, 8, 9, 10, 11]
 
+// Extra photos per glove (besides the main backhand shot). Add a file here once it exists.
+const EXTRA = {
+  'pink-black':   ['palm'],
+  'pink-silver':  ['side', 'palm'],
+  'sky-white':    ['side', 'palm'],
+  'green-white':  ['palm'],
+  'navy-yellow':  ['side', 'palm'],
+}
+// Viewing angle of each photo, in degrees.
+const viewsFor = g => {
+  const has = EXTRA[g.file] || []
+  const src = n => `/images/gloves/${g.file}-${n}.png`
+  const v = [{ angle: 0, label: 'Back', src: g.img }]
+  if (has.includes('side')) v.push({ angle: 90, label: 'Side', src: src('side') })
+  if (has.includes('palm')) v.push({ angle: 180, label: 'Palm', src: src('palm') })
+  if (has.includes('side')) v.push({ angle: 270, label: 'Side', src: src('side'), repeat: true })
+  return v
+}
+
 // PLACEHOLDER spec per photo: cut, colours, sizes, new/featured flags.
 const SPEC = {
   'pink-black':   { cut: 'Negative cut',   colors: ['Pink', 'Black', 'White'], sizes: ALL,        isNew: true },
@@ -37,6 +56,7 @@ export const products = gloves.map((g, i) => {
     accent: g.accent,
     sizes: s.sizes,
     image: g.img,
+    views: viewsFor(g),
     description: `${g.name} is a placeholder entry: a ${s.cut.toLowerCase()} goalkeeper glove in ${colors.map(c => c.name.toLowerCase()).join(' and ')}, with a soft palm and a wide wrist strap. Replace this line with the confirmed product details.`,
     isNew: s.isNew,
     featured: i < 6,

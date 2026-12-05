@@ -24,3 +24,10 @@ Naye files (Home, Layout, data.js, styles.css ko nahi chheda):
 - All 6 blog posts, pull quotes, "related gloves" (src/content/posts.js)
 - Missing files: public/videos/*.mp4, public/images/gloves/*.png (labelled placeholders show until added), public/images/posters/ (not used by Home yet)
 - Colour swatches under tiles stay hidden until real variants are added to `variants`.
+
+## Collection update: cart + 3D viewer
+- NEW badge tiles se hata diya.
+- Har card pe Add to Cart (size choose karke). Cart browser mein save hota hai, order WhatsApp pe jata hai (no payment).
+- Card click: zoom-in viewer, drag se rotate, zoom buttons (src/pages/Rotator.jsx).
+- Photos: `<glove>-palm.png` aur `<glove>-side.png`, list `EXTRA` in src/content/catalog.js.
+- Missing: pink-black side, green-white side, grey-green palm + side, orange-white palm + side.

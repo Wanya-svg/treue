@@ -45,7 +45,6 @@
 .c-tile{display:block;position:relative;width:100%;aspect-ratio:3/5;background:var(--tile);overflow:hidden;cursor:pointer}
 .c-tile img{position:absolute;left:50%;top:50%;width:90%;height:65%;object-fit:contain;transform:translate(-50%,-50%);mix-blend-mode:multiply;transition:transform .35s var(--ease)}
 .c-item:hover .c-tile img{transform:translate(-50%,-50%) scale(1.06) rotate(3deg)}
-.c-badge{position:absolute;left:0;top:14px;background:var(--ink);color:var(--volt);font-size:11px;font-weight:700;letter-spacing:.18em;padding:6px 10px}
 .c-missing{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:70%;height:65%;border:2px dashed;display:grid;place-items:center;text-align:center;font-size:11px;color:#555;padding:8px;word-break:break-all}
 .c-info{padding:12px 2px 0}
 .c-info h3{font:700 15px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase}
@@ -66,9 +65,45 @@
 .c-modal{background:#fff;color:var(--ink);width:min(1000px,100%);max-height:calc(100svh - 32px);overflow:auto;display:grid;grid-template-columns:1.1fr 1fr;position:relative;overscroll-behavior:contain}
 .c-x{position:absolute;top:10px;right:10px;width:44px;height:44px;z-index:3;display:grid;place-items:center;background:#fff;border:1px solid var(--ink);transition:background .2s,color .2s}
 .c-x:hover{background:var(--ink);color:#fff}
-.c-zoom{background:var(--tile);position:relative;overflow:hidden;min-height:480px;cursor:zoom-in;border-bottom:6px solid var(--a)}
-.c-zoom img{position:absolute;inset:8%;width:84%;height:84%;object-fit:contain;mix-blend-mode:multiply;transition:transform .2s ease-out}
-.c-hint{position:absolute;left:14px;bottom:12px;font-size:10px;font-weight:700;letter-spacing:.2em;color:var(--grey)}
+.c-view{background:var(--tile);position:relative;overflow:hidden;min-height:520px;border-bottom:6px solid var(--a)}
+.c-stage{position:absolute;inset:0 0 96px;overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.c-stage.drag{cursor:grabbing}
+.c-stage.zoomed{cursor:move}
+.c-zoomer{position:absolute;inset:5%;transition:transform .35s var(--ease)}
+.c-stage.drag .c-zoomer{transition:none}
+.c-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;pointer-events:none}
+.c-ctrl{position:absolute;left:0;right:0;bottom:0;height:96px;padding:0 14px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.c-ctrl input{width:100%;accent-color:var(--ink)}
+.c-ctrl-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.c-ctrl-row button{height:36px;min-width:36px;padding:0 10px;display:grid;place-items:center;border:1px solid var(--ink);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.c-ctrl-row button[aria-pressed=true]{background:var(--ink);color:#fff}
+.c-ctrl-row button:disabled{opacity:.3;cursor:default}
+.c-ctrl-row .push{margin-left:auto}
+.c-hint{font-size:10px;font-weight:700;letter-spacing:.2em;color:var(--grey)}
+
+/* add to cart */
+.c-qa{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:44px;margin-top:12px;background:var(--ink);color:#fff;font-size:11px;font-weight:700;letter-spacing:.16em;transition:background .2s,color .2s}
+.c-qa:hover,.c-qa.ok{background:var(--volt);color:var(--ink)}
+.c-qa-sizes{display:flex;gap:4px;margin-top:12px;min-height:44px}
+.c-qa-sizes button{flex:1;min-width:0;height:44px;display:grid;place-items:center;border:1px solid var(--ink);font-weight:700;font-size:13px}
+.c-qa-sizes button:hover{background:var(--ink);color:#fff}
+.c-cart-btn{position:fixed;right:20px;bottom:20px;z-index:50;display:flex;align-items:center;gap:10px;height:56px;padding:0 22px;background:var(--blaze);color:var(--ink);font-size:12px;font-weight:800;letter-spacing:.18em}
+.c-cart-btn b{display:grid;place-items:center;min-width:26px;height:26px;background:var(--ink);color:#fff;letter-spacing:0}
+.c-ov.side{place-items:stretch end;padding:0}
+.c-cart{background:#fff;color:var(--ink);width:min(420px,100%);height:100%;display:flex;flex-direction:column;padding:20px}
+.c-cart-h{display:flex;justify-content:space-between;align-items:center}
+.c-cart-h h2{font:2rem/1 Anton,Impact,sans-serif;text-transform:uppercase}
+.c-cart-h button{width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--ink)}
+.c-cart ul{list-style:none;flex:1;overflow:auto;margin:16px 0;overscroll-behavior:contain}
+.c-cart li{display:grid;grid-template-columns:72px 1fr auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--tile)}
+.c-cart li .pic{background:var(--tile);height:90px}
+.c-cart li img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+.c-qty{display:flex;align-items:center;gap:10px;margin-top:8px;font-weight:700}
+.c-qty button,.c-del{width:30px;height:30px;display:grid;place-items:center;border:1px solid #CFD3DA}
+.c-total{display:flex;justify-content:space-between;font-weight:800;font-size:18px;margin-bottom:14px}
+.c-cart .btn{justify-content:center;padding:18px}
+.c-cart .c-note{margin-top:10px}
+.c-page{padding-bottom:20px}
 .c-body{padding:56px 36px 36px;display:flex;flex-direction:column;gap:16px;align-items:flex-start}
 .c-title{font:clamp(2.4rem,4vw,3.6rem)/.95 Anton,Impact,sans-serif;text-transform:uppercase}
 .c-desc{line-height:1.65;color:#3A3E4A}
@@ -151,7 +186,7 @@
   .b-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .p-rel ul{grid-template-columns:repeat(2,minmax(0,1fr))}
   .c-modal{grid-template-columns:1fr}
-  .c-zoom{min-height:320px;aspect-ratio:1}
+  .c-view{min-height:440px}
   .c-body{padding:28px 22px 26px}
 }
 @media(max-width:599px){
@@ -164,5 +199,8 @@
   .p-hero img{width:80%}
   .p-article{font-size:17px}
 }
-@media(hover:none){.c-hint{display:none}.c-zoom{cursor:default}}
-@media(prefers-reduced-motion:reduce){.c-tile img,.b-art img,.p-rel-tile img,.b-card{transition:none}.c-item:hover .c-tile img,.b-feat:hover .b-art img,.b-card:hover .b-art img,.p-rel a:hover img{transform:translate(-50%,-50%)}}
+@media(prefers-reduced-motion:reduce){.c-zoomer,.c-tile img,.b-art img,.p-rel-tile img,.b-card{transition:none}.c-item:hover .c-tile img,.b-feat:hover .b-art img,.b-card:hover .b-art img,.p-rel a:hover img{transform:translate(-50%,-50%)}}
+
+/* viewer: background on the zoom layer so multiply blend removes the photo's white */
+.c-zoomer{background:var(--tile)}
+@media(max-width:599px){.c-ctrl{padding:0 10px}.c-ctrl-row{gap:4px;flex-wrap:nowrap}.c-ctrl-row button{padding:0 7px;min-width:34px;letter-spacing:.06em}}

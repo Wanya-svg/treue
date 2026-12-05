@@ -2,10 +2,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useSearchParams } from 'react-router-dom'
 import { motion, AnimatePresence } from 'motion/react'
-import { ArrowLeft, ArrowRight, MessageCircle, Search, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, MessageCircle, Search, ShoppingBag, X } from 'lucide-react'
 import { products, bySlug, cutTabs, colorOptions, sizeOptions, pkr, categoryLabel } from '../content/catalog'
 import { wa } from '../data'
 import GloveImg from './GloveImg'
+import Rotator from './Rotator'
+import { addToCart } from './cart'
+import CartDrawer from './CartDrawer'
 import './pages.css'
 
 const ease = [.16, 1, .3, 1]
@@ -16,6 +19,19 @@ function Swatches({ p }) {
   // Only real colour variants get swatches.
   if (!p.variants || p.variants.length < 2) return null
   return <div className="c-sw">{p.variants.map((v, i) => <i key={v.name} title={v.name} className={i === 0 ? 'on' : ''} style={{ background: v.hex }} />)}</div>
+}
+
+function QuickAdd({ p }) {
+  const [pick, setPick] = useState(false), [done, setDone] = useState(null)
+  useEffect(() => { if (!done) return; const t = setTimeout(() => setDone(null), 1800); return () => clearTimeout(t) }, [done])
+  const add = s => { addToCart(p.slug, s); setPick(false); setDone(s) }
+  if (pick) return <div className="c-qa-sizes" role="group" aria-label={`Choose a size for ${p.name}`} onKeyDown={e => e.key === 'Escape' && setPick(false)}>
+    {p.sizes.map((s, i) => <button key={s} autoFocus={i === 0} aria-label={`Add size ${s}`} onClick={() => add(s)}>{s}</button>)}
+    <button aria-label="Cancel" onClick={() => setPick(false)}><X size={14} /></button>
+  </div>
+  return <button className={`c-qa ${done ? 'ok' : ''}`} onClick={() => setPick(true)} aria-live="polite">
+    {done ? <><Check size={15} /> ADDED · SIZE {done}</> : <><ShoppingBag size={15} /> ADD TO CART</>}
+  </button>
 }
 
 function Tile({ p, i = 0, onOpen, plain }) {
@@ -30,13 +46,13 @@ function Tile({ p, i = 0, onOpen, plain }) {
   return <motion.li className="c-item" {...motionProps}>
     <button className="c-tile" data-cursor="VIEW" aria-label={`Quick view ${p.name}`} onClick={() => onOpen(p.slug)}>
       <GloveImg p={p} />
-      {p.isNew && <span className="c-badge">NEW</span>}
     </button>
     <div className="c-info">
       <h3><button onClick={() => onOpen(p.slug)}>{p.name}</button></h3>
       <p className="c-meta">{p.cut} | {categoryLabel(p.category)}</p>
       <p className="c-price">{pkr(p.price)}</p>
       <Swatches p={p} />
+      <QuickAdd p={p} />
     </div>
   </motion.li>
 }
@@ -49,7 +65,7 @@ function NewIn({ items, onOpen }) {
     <div className="c-new-h"><h2>New In</h2>
       <div className="c-arrows"><button aria-label="Scroll new gloves left" onClick={() => by(-1)}><ArrowLeft size={18} /></button><button aria-label="Scroll new gloves right" onClick={() => by(1)}><ArrowRight size={18} /></button></div></div>
     <ul className="c-rail" ref={rail}
-      onPointerDown={e => { if (e.pointerType === 'touch' || e.button !== 0) return; d.current = { down: true, x: e.clientX, l: rail.current.scrollLeft, moved: false } }}
+      onPointerDown={e => { if (e.pointerType === 'touch' || e.button !== 0 || e.target.closest('.c-qa, .c-qa-sizes')) return; d.current = { down: true, x: e.clientX, l: rail.current.scrollLeft, moved: false } }}
       onPointerMove={e => { const s = d.current; if (!s.down) return; const dx = e.clientX - s.x; if (Math.abs(dx) > 5) s.moved = true; if (s.moved) rail.current.scrollLeft = s.l - dx }}
       onPointerUp={() => { d.current.down = false }} onPointerLeave={() => { d.current.down = false }}
       onClickCapture={e => { if (d.current.moved) { e.preventDefault(); e.stopPropagation(); d.current.moved = false } }}>
@@ -61,12 +77,12 @@ function NewIn({ items, onOpen }) {
 function QuickView({ p, onClose }) {
   const dlg = useRef(), closeRef = useRef(onClose)
   closeRef.current = onClose
-  const [size, setSize] = useState(null), [err, setErr] = useState(false), [z, setZ] = useState(null)
+  const [size, setSize] = useState(null), [err, setErr] = useState(false), [added, setAdded] = useState(false)
 
   useEffect(() => {
     const prev = document.activeElement, root = dlg.current
     document.body.style.overflow = 'hidden'; window.lenis?.stop()
-    const focusable = () => [...root.querySelectorAll('button:not([disabled]),a[href]')]
+    const focusable = () => [...root.querySelectorAll('button:not([disabled]),a[href],input,[tabindex="0"]')]
     focusable()[0]?.focus()
     const key = e => {
       if (e.key === 'Escape') { e.preventDefault(); closeRef.current() }
@@ -82,17 +98,13 @@ function QuickView({ p, onClose }) {
   }, [])
 
   const link = wa(`Hi TREUE, I want to enquire about the ${p.name} gloves${size ? `, size ${size}` : ''}.`)
-  const move = e => { if (e.pointerType !== 'mouse') return; const r = e.currentTarget.getBoundingClientRect(); setZ({ x: (e.clientX - r.left) / r.width * 100, y: (e.clientY - r.top) / r.height * 100 }) }
 
   return createPortal(
     <motion.div className="c-ov" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .2 }} onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}>
       <motion.div className="c-modal" ref={dlg} role="dialog" aria-modal="true" aria-label={`${p.name} quick view`}
-        initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 30, opacity: 0 }} transition={{ duration: .45, ease }}>
+        initial={{ scale: .72, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: .85, opacity: 0 }} transition={{ duration: .45, ease }}>
         <button className="c-x" aria-label="Close quick view" onClick={onClose}><X size={20} /></button>
-        <div className="c-zoom" onPointerMove={move} onPointerLeave={() => setZ(null)} style={{ '--a': p.accent }}>
-          <GloveImg p={p} eager style={{ transform: z ? 'scale(2)' : 'scale(1)', transformOrigin: z ? `${z.x}% ${z.y}%` : '50% 50%' }} />
-          <span className="c-hint">HOVER TO ZOOM</span>
-        </div>
+        <Rotator p={p} />
         <div className="c-body">
           <p className="c-meta">{p.cut} | {categoryLabel(p.category)}</p>
           <h2 className="c-title">{p.name}</h2>
@@ -101,10 +113,13 @@ function QuickView({ p, onClose }) {
           <div>
             <p className="c-lab" id="size-lab">SIZE <span>(placeholder sizes)</span></p>
             <div className="c-sizes" role="group" aria-labelledby="size-lab">
-              {sizeOptions.map(s => { const ok = p.sizes.includes(s); return <button key={s} className="c-size" disabled={!ok} aria-pressed={size === s} onClick={() => { setSize(s); setErr(false) }}>{s}</button> })}
+              {sizeOptions.map(s => { const ok = p.sizes.includes(s); return <button key={s} className="c-size" disabled={!ok} aria-pressed={size === s} onClick={() => { setSize(s); setErr(false); setAdded(false) }}>{s}</button> })}
             </div>
-            {err && <p className="c-err" role="alert">Please choose a size before enquiring.</p>}
+            {err && <p className="c-err" role="alert">Please choose a size first.</p>}
           </div>
+          <button className="btn dark" aria-live="polite" onClick={() => { if (!size) return setErr(true); addToCart(p.slug, size); setAdded(true) }}>
+            {added ? <><Check size={18} /> ADDED TO CART</> : <><ShoppingBag size={18} /> ADD TO CART</>}
+          </button>
           {size
             ? <a className="btn blaze" href={link} target="_blank" rel="noreferrer"><MessageCircle size={18} /> ENQUIRE ON WHATSAPP</a>
             : <button className="btn blaze" onClick={() => setErr(true)}><MessageCircle size={18} /> ENQUIRE ON WHATSAPP</button>}
@@ -164,6 +179,7 @@ export default function Collection() {
         </div>
       </div>
     </div>
+    <CartDrawer hidden={!!current} />
     <AnimatePresence>{current && <QuickView key={current.slug} p={current} onClose={close} />}</AnimatePresence>
   </>
 }
