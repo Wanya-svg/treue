@@ -61,7 +61,7 @@ export const articles = [
     title: 'Three reflex drills for sharper saves',
     excerpt: 'Wall rebounds, two-ball reactions and ready-stance footwork you can run in minutes.',
     glove: 'orange-white',
-    related: ['flare', 'strike', 'phantom'],
+    related: ['flare', 'strike', 'viper'],
     pull: 'Quick hands start with a calm, ready stance.',
     body: [
       'Reflexes are not magic. They are quick decisions and clean movements, practised until they become automatic. These three drills need very little: a ball, a wall or a partner, and a few minutes. Keep each session short and stop before your form falls apart.',
@@ -134,8 +134,8 @@ export const articles = [
     category: 'Match Day',
     title: 'The match-day glove checklist',
     excerpt: 'What to check the night before, at the ground, at half time and after the whistle.',
-    glove: 'purple-grey',
-    related: ['phantom', 'flare', 'strike'],
+    glove: 'pink-black',
+    related: ['viper', 'flare', 'strike'],
     pull: 'Win the small things before kick-off.',
     body: [
       'Match days go better when the small things are already sorted. Use this list the night before, and again when you arrive at the ground.',

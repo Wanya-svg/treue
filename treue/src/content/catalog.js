@@ -10,14 +10,13 @@ const ALL = [7, 8, 9, 10, 11]
 
 // PLACEHOLDER spec per photo: cut, colours, sizes, new/featured flags.
 const SPEC = {
-  'pink-black':   { cut: 'Negative cut',   colors: ['Pink', 'Black'],    sizes: ALL,              isNew: true },
-  'pink-silver':  { cut: 'Negative cut',   colors: ['Pink', 'Silver'],   sizes: ALL,              isNew: true },
+  'pink-black':   { cut: 'Negative cut',   colors: ['Pink', 'Black', 'White'], sizes: ALL,        isNew: true },
+  'pink-silver':  { cut: 'Negative cut',   colors: ['Pink', 'Silver', 'Black'], sizes: ALL,              isNew: true },
   'sky-white':    { cut: 'Roll finger',    colors: ['Sky blue', 'White'], sizes: ALL,             isNew: true },
   'green-white':  { cut: 'Roll finger',    colors: ['Green', 'White'],   sizes: ALL,              isNew: true },
-  'grey-green':   { cut: 'Flat cut',       colors: ['Grey', 'Green'],    sizes: [8, 9, 10, 11],   isNew: false },
-  'navy-yellow':  { cut: 'Flat cut',       colors: ['Navy', 'Yellow'],   sizes: [7, 8, 9, 10],    isNew: false },
+  'grey-green':   { cut: 'Flat cut',       colors: ['Grey', 'Green', 'White'], sizes: [8, 9, 10, 11],   isNew: false },
+  'navy-yellow':  { cut: 'Flat cut',       colors: ['Navy', 'Yellow', 'White'], sizes: [7, 8, 9, 10],    isNew: false },
   'orange-white': { cut: 'Hybrid cut',     colors: ['Orange', 'White'],  sizes: ALL,              isNew: true },
-  'purple-grey':  { cut: 'Hybrid cut',     colors: ['Purple', 'Grey'],   sizes: ALL,              isNew: true },
 }
 
 export const products = gloves.map((g, i) => {

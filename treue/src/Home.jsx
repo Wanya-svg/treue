@@ -44,7 +44,7 @@ function Strip({ dir, cls }) {
   const tx = useTransform(x, n => `${n}%`)
   return <div className={`strip ${cls}`}><motion.div style={{ x: tx }}>{[0,1].map(k => <span key={k}>{'GRIP • REFLEX • CONTROL • SAVE • '.repeat(3)}</span>)}</motion.div></div>
 }
-const RingFallback = () => <div className="ring3d"><div>{gloves.map((g, i) => <figure key={g.file} style={{ transform: `rotateY(${i * 45}deg) translateZ(var(--r))` }}><Glove g={g} /></figure>)}</div></div>
+const RingFallback = () => <div className="ring3d"><div>{gloves.map((g, i) => <figure key={g.file} style={{ transform: `rotateY(${i * (360 / gloves.length)}deg) translateZ(var(--r))` }}><Glove g={g} /></figure>)}</div></div>
 function Ring() {
   const ref = useRef(), { scrollYProgress: p } = useScroll({ target: ref, offset: ['start end', 'end start'] })
   const scale = useTransform(p, [0, .5], [.7, 1]), x = useTransform(p, [0, 1], ['10%', '-60%'])
