@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Link, useLocation } from 'react-router-dom'
-import { motion, AnimatePresence, useMotionValue, useSpring } from 'motion/react'
+import { motion, AnimatePresence, useMotionValue, useSpring, animate } from 'motion/react'
 import { Menu, X } from 'lucide-react'
 
 const links = [['/','HOME'],['/collection','COLLECTION'],['/blog','BLOG']]
@@ -26,19 +26,10 @@ export function Nav() {
     </motion.div>}</AnimatePresence>
   </>
 }
-// Intro video, shown once per browser session. File: public/videos/intro.mp4
-const INTRO = '/videos/intro.mp4'
-const seenIntro = () => { try { return sessionStorage.getItem('treue-intro') === '1' } catch { return false } }
 export function Preloader() {
-  const [done, setDone] = useState(() => seenIntro() || matchMedia('(prefers-reduced-motion: reduce)').matches)
-  const [playing, setPlaying] = useState(false)
-  const finish = () => { try { sessionStorage.setItem('treue-intro', '1') } catch {} setDone(true) }
-  // Never trap the visitor: leave if the video has not started in 4s, or has run for 15s.
-  useEffect(() => { if (done) return; const t = setTimeout(finish, playing ? 15000 : 4000); return () => clearTimeout(t) }, [done, playing])
-  return <AnimatePresence>{!done && <motion.div className="loader" exit={{ y: '-100%' }} transition={{ duration: .6, ease: [.76,0,.24,1] }}>
-    <video src={INTRO} autoPlay muted playsInline preload="auto" onPlaying={() => setPlaying(true)} onEnded={finish} onError={finish} />
-    <button onClick={finish}>SKIP</button>
-  </motion.div>}</AnimatePresence>
+  const [n, setN] = useState(0), [done, setDone] = useState(false)
+  useEffect(() => { const c = animate(0, 100, { duration: 1.4, onUpdate: v => setN(Math.round(v)), onComplete: () => setDone(true) }); return () => c.stop() }, [])
+  return <AnimatePresence>{!done && <motion.div className="loader" exit={{ y: '-100%' }} transition={{ duration: .6, ease: [.76,0,.24,1] }}><span className="display">{n}</span><b style={{ width: `${n}%` }} /></motion.div>}</AnimatePresence>
 }
 export function Cursor() {
   const x = useMotionValue(-100), y = useMotionValue(-100), sx = useSpring(x, { stiffness: 300, damping: 28 }), sy = useSpring(y, { stiffness: 300, damping: 28 })
