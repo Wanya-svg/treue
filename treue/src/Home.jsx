@@ -89,7 +89,7 @@ function Featured() {
   }, [])
   const tilt = e => { if (e.pointerType !== 'mouse') return; const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.transform = `perspective(800px) rotateY(${((e.clientX - r.left) / r.width - .5) * 16}deg) rotateX(${-((e.clientY - r.top) / r.height - .5) * 16}deg)` }
   return <div><section className="featured" ref={ref}><h2 className="display">FEATURED <em>GLOVES</em></h2>
-    <div className="track" ref={track}>{gloves.slice(0, 6).map(g => <Link to="/collection" key={g.file} className="card" data-cursor="VIEW" style={{ '--a': g.accent }} onPointerMove={tilt} onPointerLeave={e => e.currentTarget.style.transform = ''}>
+    <div className="track" ref={track}>{gloves.slice(0, 6).map(g => <Link to={`/collection?glove=${g.name.toLowerCase()}`} key={g.file} className="card" data-cursor="VIEW" style={{ '--a': g.accent }} onPointerMove={tilt} onPointerLeave={e => e.currentTarget.style.transform = ''}>
       <div><Glove g={g} /></div><h3 className="display">{g.name}</h3><p>PKR {g.price.toLocaleString()}</p></Link>)}</div></section></div>
 }
 function Shades() {
