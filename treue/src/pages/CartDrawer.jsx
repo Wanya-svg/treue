@@ -1,14 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'motion/react'
-import { MessageCircle, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react'
+import { Check, MessageCircle, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react'
 import { bySlug, pkr } from '../content/catalog'
 import { wa } from '../data'
-import { useCart, changeQty, removeItem } from './cart'
+import { useCart, useDrawer, openCart, closeCart, changeQty, removeItem } from './cart'
 
 const ease = [.16, 1, .3, 1]
 
-function Panel({ lines, total, onClose }) {
+function Panel({ lines, total, added, onClose }) {
   const ref = useRef()
   useEffect(() => {
     const prev = document.activeElement
@@ -30,6 +30,8 @@ function Panel({ lines, total, onClose }) {
     <motion.div className="c-cart" ref={ref} role="dialog" aria-modal="true" aria-label="Your cart" data-lenis-prevent
       initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ duration: .45, ease }}>
       <div className="c-cart-h"><h2>Your Cart</h2><button aria-label="Close cart" onClick={onClose}><X size={20} /></button></div>
+      {added && lines.some(l => l.slug === added.slug && l.size === added.size) &&
+        <p className="c-added" role="status"><Check size={16} /> {bySlug[added.slug].name}, size {added.size} added to cart</p>}
       <ul>
         {!lines.length && <p className="c-note">Cart is empty. Pick your weapon.</p>}
         {lines.map(l => <li key={`${l.slug}-${l.size}`}>
@@ -52,16 +54,18 @@ function Panel({ lines, total, onClose }) {
         <a className="btn blaze" href={wa(msg)} target="_blank" rel="noreferrer"><MessageCircle size={18} /> ORDER ON WHATSAPP</a>
         <p className="c-note">No online payment. Demo prices.</p>
       </>}
+      <button className="c-more" onClick={onClose}>CONTINUE SHOPPING</button>
     </motion.div>
   </motion.div>
 }
 
 export default function CartDrawer({ hidden }) {
-  const [open, setOpen] = useState(false)
+  const { open, added } = useDrawer()
+  useEffect(() => closeCart, [])
   const lines = useCart().filter(i => bySlug[i.slug]).map(i => ({ ...i, p: bySlug[i.slug] }))
   const count = lines.reduce((n, l) => n + l.qty, 0), total = lines.reduce((n, l) => n + l.qty * l.p.price, 0)
   return createPortal(<>
-    {!hidden && <button className="c-cart-btn" aria-label={`Open cart, ${count} items`} onClick={() => setOpen(true)}><ShoppingBag size={18} /> CART <b>{count}</b></button>}
-    <AnimatePresence>{open && <Panel lines={lines} total={total} onClose={() => setOpen(false)} />}</AnimatePresence>
+    {!hidden && <button className="c-cart-btn" aria-label={`Open cart, ${count} items`} onClick={() => openCart()}><ShoppingBag size={18} /> CART <b>{count}</b></button>}
+    <AnimatePresence>{open && <Panel lines={lines} total={total} added={added} onClose={closeCart} />}</AnimatePresence>
   </>, document.body)
 }

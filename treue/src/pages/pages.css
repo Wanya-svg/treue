@@ -94,6 +94,8 @@
 .c-cart-h{display:flex;justify-content:space-between;align-items:center}
 .c-cart-h h2{font:2rem/1 Anton,Impact,sans-serif;text-transform:uppercase}
 .c-cart-h button{width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--ink)}
+.c-added{display:flex;align-items:center;gap:8px;margin-top:14px;padding:12px;background:var(--volt);font-size:13px;font-weight:700}
+.c-more{margin-top:12px;font-size:12px;font-weight:700;letter-spacing:.16em;text-decoration:underline;text-underline-offset:4px;padding:8px}
 .c-cart ul{list-style:none;flex:1;overflow:auto;margin:16px 0;overscroll-behavior:contain}
 .c-cart li{display:grid;grid-template-columns:72px 1fr auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--tile)}
 .c-cart li .pic{background:var(--tile);height:90px}

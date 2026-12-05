@@ -7,7 +7,7 @@ import { products, bySlug, cutTabs, colorOptions, sizeOptions, pkr, categoryLabe
 import { wa } from '../data'
 import GloveImg from './GloveImg'
 import Rotator from './Rotator'
-import { addToCart } from './cart'
+import { addToCart, openCart } from './cart'
 import CartDrawer from './CartDrawer'
 import './pages.css'
 
@@ -24,7 +24,7 @@ function Swatches({ p }) {
 function QuickAdd({ p }) {
   const [pick, setPick] = useState(false), [done, setDone] = useState(null)
   useEffect(() => { if (!done) return; const t = setTimeout(() => setDone(null), 1800); return () => clearTimeout(t) }, [done])
-  const add = s => { addToCart(p.slug, s); setPick(false); setDone(s) }
+  const add = s => { addToCart(p.slug, s); setPick(false); setDone(s); openCart({ slug: p.slug, size: s }) }
   if (pick) return <div className="c-qa-sizes" role="group" aria-label={`Choose a size for ${p.name}`} onKeyDown={e => e.key === 'Escape' && setPick(false)}>
     {p.sizes.map((s, i) => <button key={s} autoFocus={i === 0} aria-label={`Add size ${s}`} onClick={() => add(s)}>{s}</button>)}
     <button aria-label="Cancel" onClick={() => setPick(false)}><X size={14} /></button>
@@ -117,7 +117,7 @@ function QuickView({ p, onClose }) {
             </div>
             {err && <p className="c-err" role="alert">Please choose a size first.</p>}
           </div>
-          <button className="btn dark" aria-live="polite" onClick={() => { if (!size) return setErr(true); addToCart(p.slug, size); setAdded(true) }}>
+          <button className="btn dark" aria-live="polite" onClick={() => { if (!size) return setErr(true); addToCart(p.slug, size); setAdded(true); onClose(); setTimeout(() => openCart({ slug: p.slug, size }), 500) }}>
             {added ? <><Check size={18} /> ADDED TO CART</> : <><ShoppingBag size={18} /> ADD TO CART</>}
           </button>
           {size
