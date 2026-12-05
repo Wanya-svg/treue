@@ -24,7 +24,7 @@ function Hero() {
   const ref = useRef(), [playing, setPlaying] = useState(true)
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end start'] })
   const scale = useTransform(p, [0, 1], [1, 1.2]), y = useTransform(p, [0, 1], [0, -160]), fade = useTransform(p, [0, .8], [1, 0])
-  return <section className="hero" ref={ref} data-cursor={playing ? 'PAUSE' : 'PLAY'} onClick={e => { if (!e.target.closest('a,button,input')) setPlaying(v => !v) }}>
+  return <section className="hero" ref={ref} >
     <motion.div className="media" style={{ scale }}><HeroVideo src="/videos/hero-catch.mp4" poster="/images/posters/hero-catch.jpg" playing={playing} setPlaying={setPlaying} fallback={<div className="herofall">Add public/videos/hero-catch.mp4</div>} /></motion.div>
     <div className="shade" />
     <motion.div className="copy" style={{ y, opacity: fade }}>
