@@ -63,7 +63,6 @@ export function Preloader() {
     <video ref={vid} className="loader-vid" src="/videos/intro.mp4" poster="/images/posters/intro.jpg" autoPlay muted playsInline preload="auto" onEnded={() => setEnded(true)} onError={() => setEnded(true)} aria-hidden="true" />
     <div className="loader-shade" />
     <div className="loader-logo display">TREUE<i /></div>
-    <span className="display">{String(n).padStart(2, '0')}<small>%</small></span>
     <button className="loader-skip" onClick={finish}>SKIP INTRO</button>
     <b style={{ width: `${n}%` }} />
   </motion.div>}</AnimatePresence>
