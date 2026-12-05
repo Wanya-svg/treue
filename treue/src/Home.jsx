@@ -84,7 +84,30 @@ function Featured() {
     const mm = gsap.matchMedia()
     mm.add(DESKTOP, () => {
       const dist = () => Math.max(0, track.current.scrollWidth - document.documentElement.clientWidth)
-      gsap.to(track.current, { x: () => -dist(), ease: 'none', scrollTrigger: { trigger: ref.current, start: 'top top', end: () => '+=' + dist(), pin: true, scrub: 1, invalidateOnRefresh: true } })
+      const st = gsap.to(track.current, { x: () => -dist(), ease: 'none', scrollTrigger: { trigger: ref.current, start: 'top top', end: () => '+=' + dist(), pin: true, scrub: .6, invalidateOnRefresh: true } }).scrollTrigger
+      // The pinned scene is driven by page scroll, so every input just moves the page scroll position
+      // (list distance == scroll distance, 1:1). Down/right/drag-left = forward, up/left/drag-right = back.
+      const cur = () => window.lenis ? window.lenis.scroll : window.scrollY
+      const goto = y => { y = Math.min(st.end, Math.max(st.start, y)); window.lenis ? window.lenis.scrollTo(y, { immediate: true, force: true }) : window.scrollTo(0, y) }
+      const el = ref.current, tr = track.current, drag = { on: false, x: 0, y: 0, moved: false }
+      const wheel = e => { // horizontal trackpad / shift+wheel
+        const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : (e.shiftKey ? e.deltaY : 0)
+        if (!d) return
+        e.preventDefault(); goto(cur() + d)
+      }
+      const down = e => { if (e.pointerType !== 'mouse' || e.button !== 0) return; drag.on = true; drag.x = e.clientX; drag.y = cur(); drag.moved = false }
+      const move = e => { if (!drag.on) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 6) { drag.moved = true; tr.classList.add('dragging') } if (drag.moved) goto(drag.y - dx) }
+      const up = () => { drag.on = false; tr.classList.remove('dragging') }
+      const click = e => { if (drag.moved) { e.preventDefault(); e.stopPropagation(); drag.moved = false } }
+      const noDrag = e => e.preventDefault()
+      el.addEventListener('wheel', wheel, { passive: false }); tr.addEventListener('pointerdown', down)
+      addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up)
+      tr.addEventListener('click', click, true); tr.addEventListener('dragstart', noDrag)
+      return () => {
+        el.removeEventListener('wheel', wheel); tr.removeEventListener('pointerdown', down)
+        removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up)
+        tr.removeEventListener('click', click, true); tr.removeEventListener('dragstart', noDrag); tr.classList.remove('dragging')
+      }
     })
     return () => mm.revert()
   }, [])
