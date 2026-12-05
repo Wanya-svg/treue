@@ -4,6 +4,7 @@ import { motion, AnimatePresence, useScroll, useTransform, useVelocity, useSprin
 import { gsap } from 'gsap'
 import { ArrowRight, MessageCircle } from 'lucide-react'
 import { gloves, posts, RING_BG, wa } from './data'
+import HeroVideo from './HeroVideo'
 
 const ease = [.16,1,.3,1]
 const up = { initial: { y: 60, opacity: 0 }, whileInView: { y: 0, opacity: 1 }, viewport: { once: true }, transition: { duration: .8, ease } }
@@ -20,11 +21,11 @@ function Video({ src, className, fallback }) {
   return bad ? fallback : <video ref={ref} className={className} src={src} muted loop playsInline autoPlay preload="metadata" onError={() => setBad(true)} />
 }
 function Hero() {
-  const ref = useRef()
+  const ref = useRef(), [playing, setPlaying] = useState(true)
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end start'] })
   const scale = useTransform(p, [0, 1], [1, 1.2]), y = useTransform(p, [0, 1], [0, -160]), fade = useTransform(p, [0, .8], [1, 0])
-  return <section className="hero" ref={ref} data-cursor="PLAY">
-    <motion.div className="media" style={{ scale }}><Video src="/videos/hero-catch.mp4" className="cover" fallback={<div className="herofall">Add public/videos/hero-catch.mp4</div>} /></motion.div>
+  return <section className="hero" ref={ref} data-cursor={playing ? 'PAUSE' : 'PLAY'} onClick={e => { if (!e.target.closest('a,button,input')) setPlaying(v => !v) }}>
+    <motion.div className="media" style={{ scale }}><HeroVideo src="/videos/hero-catch.mp4" poster="/images/posters/hero-catch.jpg" playing={playing} setPlaying={setPlaying} fallback={<div className="herofall">Add public/videos/hero-catch.mp4</div>} /></motion.div>
     <div className="shade" />
     <motion.div className="copy" style={{ y, opacity: fade }}>
       <motion.p className="label" initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 1.6 }}>TREUE GOALKEEPER GLOVES</motion.p>
