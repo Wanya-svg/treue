@@ -46,5 +46,6 @@ footer{padding:60px 4vw 30px;text-align:center;overflow:hidden}.word{font-size:2
 @media(max-width:899px){.nav nav{display:none}.burger{display:block}.hero h1{font-size:min(23vw,15svh)}.anatomy,.featured{height:auto;min-height:0}.anatomy .grid{display:flex;flex-direction:column;margin-top:30px}.disc{width:min(380px,80vw)}.call{max-width:none}.wire{display:none}.track{width:auto;overflow-x:auto;scroll-snap-type:x mandatory}.card{flex:none;scroll-snap-align:start}.teaser>div{grid-template-columns:1fr}.ring{padding:70px 4vw}.ring3d{--r:130px;height:300px}.ring3d>div{width:96px;height:124px}.ring3d figure{border-radius:14px}.strip{font-size:30px}}
 @media(max-width:899px),(hover:none){.cursor{display:none}}
 @media(prefers-reduced-motion:reduce){.ring3d>div,.scrollhint i{animation:none}.cursor,.wipe,.loader{display:none}}
-.ringbox{padding:30px 0 70px}.ring .btn{position:relative;z-index:2}
+.ringbox{padding:30px 0 130px}.ring .btn{position:relative;z-index:2;margin-top:40px}
+@media(max-width:899px){.ringbox{padding:20px 0 90px}.ring .btn{margin-top:24px}}
 .herofall{place-items:start end;padding-top:110px;padding-right:4vw}
