@@ -4,6 +4,9 @@ import { motion, AnimatePresence, useScroll, useTransform, useVelocity, useSprin
 import { gsap } from 'gsap'
 import { ArrowRight, MessageCircle } from 'lucide-react'
 import { gloves, posts, RING_BG, wa } from './data'
+import { byFile } from './content/catalog'
+import QuickView from './pages/QuickView'
+import CartDrawer from './pages/CartDrawer'
 import HeroVideo from './HeroVideo'
 
 const ease = [.16,1,.3,1]
@@ -45,15 +48,145 @@ function Strip({ dir, cls }) {
   const tx = useTransform(x, n => `${n}%`)
   return <div className={`strip ${cls}`}><motion.div style={{ x: tx }}>{[0,1].map(k => <span key={k}>{'GRIP • REFLEX • CONTROL • SAVE • '.repeat(3)}</span>)}</motion.div></div>
 }
-const RingFallback = () => <div className="ring3d"><div>{gloves.map((g, i) => <figure key={g.file} style={{ transform: `rotateY(${i * (360 / gloves.length)}deg) translateZ(var(--r))` }}><Glove g={g} /></figure>)}</div></div>
+function RingFallback({ onSelect, paused }) {
+  const step = 360 / gloves.length
+  const stageRef = useRef(null)
+  const angleRef = useRef(0)
+  const targetRef = useRef(null)
+  const activeRef = useRef(null)
+  const pausedRef = useRef(paused)
+  pausedRef.current = paused
+  const lastPointerTypeRef = useRef('mouse')
+  const touchTapRef = useRef({ id: null, x: 0, y: 0, moved: false })
+  const touchLockedRef = useRef(false)
+  const [active, setActive] = useState(null)
+  const reducedMotion = useReducedMotion()
+
+  const focusCard = (i) => {
+    const desired = -i * step
+    const delta = ((desired - angleRef.current) % 360 + 540) % 360 - 180
+    targetRef.current = angleRef.current + delta
+    activeRef.current = i
+    setActive(i)
+  }
+
+  const releaseCard = () => {
+    targetRef.current = null
+    activeRef.current = null
+    touchLockedRef.current = false
+    setActive(null)
+  }
+
+  useEffect(() => {
+    let raf, last = performance.now()
+    const tick = (now) => {
+      const dt = Math.min((now - last) / 1000, 0.05)
+      last = now
+      if (!pausedRef.current) {
+        if (targetRef.current !== null) {
+          const diff = targetRef.current - angleRef.current
+          if (Math.abs(diff) < 0.05) angleRef.current = targetRef.current
+          else angleRef.current += diff * (1 - Math.exp(-8 * dt))
+        } else if (!reducedMotion) {
+          angleRef.current -= (360 / 22) * dt
+        }
+      }
+      if (stageRef.current) {
+        stageRef.current.style.transform = `rotateX(-16deg) rotateY(${angleRef.current}deg)`
+      }
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [reducedMotion])
+
+  useEffect(() => {
+    const onDocPointerDown = (e) => {
+      if (!touchLockedRef.current) return
+      if (!e.target.closest?.('.ring-card')) releaseCard()
+    }
+    document.addEventListener('pointerdown', onDocPointerDown)
+    return () => document.removeEventListener('pointerdown', onDocPointerDown)
+  }, [])
+
+  return (
+    <div
+      className={`ring3d ${active !== null ? 'is-focused' : ''}`}
+      onPointerLeave={(e) => { if (e.pointerType !== 'touch' && !touchLockedRef.current) releaseCard() }}
+      onPointerMove={(e) => {
+        if (e.pointerType === 'touch' || touchLockedRef.current || activeRef.current === null) return
+        if (!e.target.closest?.('.ring-card')) releaseCard()
+      }}
+    >
+      <div className="ring3d-stage" ref={stageRef}>
+        {gloves.map((g, i) => {
+          const isActive = active === i
+          return (
+            <button
+              type="button"
+              key={g.file}
+              className={`ring-card ${isActive ? 'is-active' : ''}`}
+              data-cursor="VIEW"
+              aria-label={`Quick view ${g.name}`}
+              style={{
+                '--angle': `${i * step}deg`,
+                '--accent': g.accent,
+              }}
+              onPointerEnter={(e) => {
+                if (e.pointerType === 'touch') return
+                touchLockedRef.current = false
+                focusCard(i)
+              }}
+              onPointerDown={(e) => {
+                lastPointerTypeRef.current = e.pointerType
+                if (e.pointerType === 'touch') {
+                  touchTapRef.current = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false }
+                }
+              }}
+              onPointerMove={(e) => {
+                if (e.pointerType !== 'touch' || touchTapRef.current.id !== e.pointerId) return
+                if (Math.hypot(e.clientX - touchTapRef.current.x, e.clientY - touchTapRef.current.y) > 10) {
+                  touchTapRef.current.moved = true
+                }
+              }}
+              onClick={() => {
+                if (lastPointerTypeRef.current === 'touch') {
+                  if (touchTapRef.current.moved) return
+                  if (activeRef.current !== i) {
+                    touchLockedRef.current = true
+                    focusCard(i)
+                    return
+                  }
+                }
+                onSelect(g)
+              }}
+              onFocus={() => focusCard(i)}
+              onBlur={(e) => {
+                if (!e.currentTarget.parentElement?.contains(e.relatedTarget) && !touchLockedRef.current) {
+                  releaseCard()
+                }
+              }}
+            >
+              <Glove g={g} />
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
 function Ring() {
   const ref = useRef(), { scrollYProgress: p } = useScroll({ target: ref, offset: ['start end', 'end start'] })
   const scale = useTransform(p, [0, .5], [.7, 1]), x = useTransform(p, [0, 1], ['10%', '-60%'])
+  const [quick, setQuick] = useState(null)
+  const openQuick = (g) => { const prod = byFile[g.file]; if (prod) setQuick(prod) }
   return <section id="range" className="ring" ref={ref} style={{ background: RING_BG }}>
     <motion.div {...up}><p className="label center">THE COLLECTION</p><h2 className="display center">PICK YOUR <em>WEAPON</em></h2></motion.div>
     <motion.div className="outline display" style={{ x }}>COLLECTION COLLECTION</motion.div>
-    <motion.div className="ringbox" style={{ scale }}><Video src="/videos/ring.mp4" className="ringvid" fallback={<RingFallback />} /></motion.div>
+    <motion.div className="ringbox" style={{ scale }}><Video src="/videos/ring.mp4" className="ringvid" fallback={<RingFallback onSelect={openQuick} paused={!!quick} />} /></motion.div>
     <Link className="btn volt" to="/collection">EXPLORE ALL GLOVES <ArrowRight size={16} /></Link>
+    <CartDrawer hidden />
+    <AnimatePresence>{quick && <QuickView key={quick.slug} p={quick} onClose={() => setQuick(null)} />}</AnimatePresence>
   </section>
 }
 const parts = [['PALM GRIP','Soft latex palm for wet and dry catches.'],['FINGER ZONE','Backhand support for stable fingers.'],['PUNCH ZONE','Padding across knuckles for clearances.'],['WRIST STRAP','Wide strap for a locked-in fit.']]
