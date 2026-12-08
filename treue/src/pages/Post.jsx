@@ -3,7 +3,8 @@ import { Link, useParams } from 'react-router-dom'
 import { motion, useScroll, useSpring } from 'motion/react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { articles, articleBySlug, readMinutes } from '../content/posts'
-import { byFile, bySlug, pkr, categoryLabel } from '../content/catalog'
+import { byFile, bySlug, categoryLabel } from '../content/catalog'
+import { useRegion } from '../currency'
 import GloveImg from './GloveImg'
 import NotFound from './NotFound'
 import './pages.css'
@@ -18,6 +19,7 @@ function Progress() {
 
 export default function Post() {
   const { slug } = useParams()
+  const { formatPrice } = useRegion()
   const a = articleBySlug[slug]
   useEffect(() => {
     if (!a) return
@@ -52,11 +54,11 @@ export default function Post() {
     {!!related.length && <section className="p-rel">
       <p className="label">RELATED GLOVES</p>
       <ul>{related.map(p => <li key={p.slug}>
-        <Link to={`/collection?glove=${p.slug}`} data-cursor="VIEW">
+        <Link to={`/collection?glove=${p.slug}`}>
           <span className="p-rel-tile"><GloveImg p={p} /></span>
           <h3 className="display">{p.name}</h3>
           <p>{p.cut} | {categoryLabel(p.category)}</p>
-          <b>{pkr(p.price)}</b>
+          <b>{formatPrice(p.price)}</b>
         </Link>
       </li>)}</ul>
     </section>}

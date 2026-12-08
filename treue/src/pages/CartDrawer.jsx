@@ -3,12 +3,13 @@ import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'motion/react'
 import { Check, MessageCircle, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react'
 import { bySlug, pkr } from '../content/catalog'
+import { useRegion } from '../currency'
 import { wa } from '../data'
 import { useCart, useDrawer, openCart, closeCart, changeQty, removeItem } from './cart'
 
 const ease = [.16, 1, .3, 1]
 
-function Panel({ lines, total, added, onClose }) {
+function Panel({ lines, total, added, onClose, region, formatPrice }) {
   const ref = useRef()
   useEffect(() => {
     const prev = document.activeElement
@@ -25,7 +26,9 @@ function Panel({ lines, total, added, onClose }) {
     document.addEventListener('keydown', key)
     return () => { document.removeEventListener('keydown', key); document.body.style.overflow = ''; window.lenis?.start(); prev?.focus?.() }
   }, [])
-  const msg = `Hi TREUE, I want to order:\n${lines.map(l => `- ${l.p.name}, size ${l.size} x${l.qty}`).join('\n')}\nTotal: ${pkr(total)}`
+  const displayTotal = formatPrice(total)
+  const totalSummary = region.currency === 'PKR' ? displayTotal : `${displayTotal} (${pkr(total)})`
+  const msg = `Hi TREUE, I want to order:\n${lines.map(l => `- ${l.p.name}, size ${l.size} x${l.qty}`).join('\n')}\nTotal: ${totalSummary}`
   return <motion.div className="c-ov side" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}>
     <motion.div className="c-cart" ref={ref} role="dialog" aria-modal="true" aria-label="Your cart" data-lenis-prevent
       initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ duration: .45, ease }}>
@@ -39,7 +42,7 @@ function Panel({ lines, total, added, onClose }) {
           <div>
             <b>{l.p.name}</b>
             <p className="c-meta">Size {l.size}</p>
-            <p className="c-price">{pkr(l.p.price * l.qty)}</p>
+            <p className="c-price">{formatPrice(l.p.price * l.qty)}</p>
             <div className="c-qty">
               <button aria-label={`Decrease ${l.p.name} quantity`} onClick={() => changeQty(l.slug, l.size, -1)}><Minus size={14} /></button>
               {l.qty}
@@ -50,9 +53,9 @@ function Panel({ lines, total, added, onClose }) {
         </li>)}
       </ul>
       {lines.length > 0 && <>
-        <div className="c-total"><span>Total</span><span>{pkr(total)}</span></div>
+        <div className="c-total"><span>Total</span><span>{displayTotal}</span></div>
         <a className="btn blaze" href={wa(msg)} target="_blank" rel="noreferrer"><MessageCircle size={18} /> ORDER ON WHATSAPP</a>
-        <p className="c-note">No online payment. Demo prices.</p>
+        <p className="c-note">{region.currency === 'PKR' ? 'No online payment. Demo prices.' : `Display estimate in ${region.currency} · Base price ${pkr(total)}.`}</p>
       </>}
       <button className="c-more" onClick={onClose}>CONTINUE SHOPPING</button>
     </motion.div>
@@ -61,11 +64,12 @@ function Panel({ lines, total, added, onClose }) {
 
 export default function CartDrawer({ hidden }) {
   const { open, added } = useDrawer()
+  const { region, formatPrice } = useRegion()
   useEffect(() => closeCart, [])
   const lines = useCart().filter(i => bySlug[i.slug]).map(i => ({ ...i, p: bySlug[i.slug] }))
   const count = lines.reduce((n, l) => n + l.qty, 0), total = lines.reduce((n, l) => n + l.qty * l.p.price, 0)
   return createPortal(<>
     {!hidden && <button className="c-cart-btn" aria-label={`Open cart, ${count} items`} onClick={() => openCart()}><ShoppingBag size={18} /> CART <b>{count}</b></button>}
-    <AnimatePresence>{open && <Panel lines={lines} total={total} added={added} onClose={closeCart} />}</AnimatePresence>
+    <AnimatePresence>{open && <Panel lines={lines} total={total} added={added} onClose={closeCart} region={region} formatPrice={formatPrice} />}</AnimatePresence>
   </>, document.body)
 }

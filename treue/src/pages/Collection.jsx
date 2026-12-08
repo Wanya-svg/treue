@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { motion, AnimatePresence } from 'motion/react'
-import { ArrowLeft, ArrowRight, Check, Search, ShoppingBag, X } from 'lucide-react'
-import { products, bySlug, cutTabs, colorOptions, sizeOptions, pkr, categoryLabel } from '../content/catalog'
+import { ArrowLeft, ArrowRight, Check, Search, ShoppingBag, SlidersHorizontal, X } from 'lucide-react'
+import { products, bySlug, cutTabs, colorOptions, sizeOptions, categoryLabel } from '../content/catalog'
+import { useRegion } from '../currency'
 import GloveImg from './GloveImg'
 import { addToCart, openCart } from './cart'
 import CartDrawer from './CartDrawer'
@@ -32,7 +33,7 @@ function QuickAdd({ p }) {
   </button>
 }
 
-function Tile({ p, i = 0, onOpen, plain }) {
+function Tile({ p, i = 0, onOpen, plain, formatPrice }) {
   const motionProps = plain ? {} : {
     layout: 'position',
     initial: { opacity: 0, y: 40 },
@@ -42,20 +43,20 @@ function Tile({ p, i = 0, onOpen, plain }) {
     transition: { duration: .6, ease, delay: (i % 4) * .06, layout: { duration: .45, ease } },
   }
   return <motion.li className="c-item" {...motionProps}>
-    <button className="c-tile" data-cursor="VIEW" aria-label={`Quick view ${p.name}`} onClick={() => onOpen(p.slug)}>
+    <button className="c-tile" aria-label={`Quick view ${p.name}`} onClick={() => onOpen(p.slug)}>
       <GloveImg p={p} />
     </button>
     <div className="c-info">
       <h3><button onClick={() => onOpen(p.slug)}>{p.name}</button></h3>
       <p className="c-meta">{p.cut} | {categoryLabel(p.category)}</p>
-      <p className="c-price">{pkr(p.price)}</p>
+      <p className="c-price">{formatPrice(p.price)}</p>
       <Swatches p={p} />
       <QuickAdd p={p} />
     </div>
   </motion.li>
 }
 
-function NewIn({ items, onOpen }) {
+function NewIn({ items, onOpen, formatPrice }) {
   const rail = useRef(), d = useRef({ down: false, x: 0, l: 0, moved: false })
   if (!items.length) return null
   const by = dir => rail.current.scrollBy({ left: dir * rail.current.clientWidth * .7, behavior: 'smooth' })
@@ -67,7 +68,7 @@ function NewIn({ items, onOpen }) {
       onPointerMove={e => { const s = d.current; if (!s.down) return; const dx = e.clientX - s.x; if (Math.abs(dx) > 5) s.moved = true; if (s.moved) rail.current.scrollLeft = s.l - dx }}
       onPointerUp={() => { d.current.down = false }} onPointerLeave={() => { d.current.down = false }}
       onClickCapture={e => { if (d.current.moved) { e.preventDefault(); e.stopPropagation(); d.current.moved = false } }}>
-      {items.map(p => <Tile key={p.slug} p={p} onOpen={onOpen} plain />)}
+      {items.map(p => <Tile key={p.slug} p={p} onOpen={onOpen} plain formatPrice={formatPrice} />)}
     </ul>
   </section>
 }
@@ -75,6 +76,8 @@ function NewIn({ items, onOpen }) {
 export default function Collection() {
   const [sp, setSp] = useSearchParams()
   const [f, setF] = useState(BLANK)
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  const { formatPrice } = useRegion()
   const set = (k, v) => setF(s => ({ ...s, [k]: v }))
   useEffect(() => { document.title = 'TREUE — Collection'; return () => { document.title = 'TREUE — Nothing Gets Past' } }, [])
 
@@ -91,6 +94,7 @@ export default function Collection() {
     return r
   }, [f])
   const dirty = f.q || f.color || f.size || f.sort !== 'featured' || f.tab !== 'all'
+  const activeFilterCount = (f.color ? 1 : 0) + (f.size ? 1 : 0) + (f.sort !== 'featured' ? 1 : 0)
 
   const current = bySlug[sp.get('glove')]
   const open = useCallback(slug => setSp(prev => { const n = new URLSearchParams(prev); n.set('glove', slug); return n }), [setSp])
@@ -108,17 +112,24 @@ export default function Collection() {
         </nav>
         <div className="c-main">
           {/* New In only on the unfiltered view, so a chosen category/filter shows its results straight away */}
-          {!dirty && <NewIn items={products.filter(p => p.isNew)} onOpen={open} />}
+          {!dirty && <NewIn items={products.filter(p => p.isNew)} onOpen={open} formatPrice={formatPrice} />}
           <div className="c-bar" role="search">
-            <label className="c-search"><Search size={16} /><span className="sr">Search gloves</span><input type="search" placeholder="Search gloves" value={f.q} onChange={e => set('q', e.target.value)} /></label>
-            <select className="c-sel" aria-label="Filter by colour" value={f.color} onChange={e => set('color', e.target.value)}><option value="">All colours</option>{colorOptions.map(c => <option key={c}>{c}</option>)}</select>
-            <select className="c-sel" aria-label="Filter by size" value={f.size} onChange={e => set('size', e.target.value)}><option value="">All sizes</option>{sizeOptions.map(s => <option key={s} value={s}>Size {s}</option>)}</select>
-            <select className="c-sel" aria-label="Sort" value={f.sort} onChange={e => set('sort', e.target.value)}>{SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
-            <button className="c-clear" disabled={!dirty} onClick={() => setF(BLANK)}>CLEAR ALL</button>
+            <div className="c-bar-top">
+              <label className="c-search"><Search size={16} /><span className="sr">Search gloves</span><input type="search" placeholder="Search gloves" value={f.q} onChange={e => set('q', e.target.value)} /></label>
+              <button type="button" className={`c-ftog ${filtersOpen ? 'open' : ''}`} aria-expanded={filtersOpen} aria-controls="c-filters" onClick={() => setFiltersOpen(o => !o)}>
+                <SlidersHorizontal size={15} aria-hidden="true" /> FILTERS{activeFilterCount > 0 && <b>{activeFilterCount}</b>}
+              </button>
+            </div>
+            <div id="c-filters" className={`c-filters ${filtersOpen ? 'open' : ''}`}>
+              <select className="c-sel" aria-label="Filter by colour" value={f.color} onChange={e => set('color', e.target.value)}><option value="">All colours</option>{colorOptions.map(c => <option key={c}>{c}</option>)}</select>
+              <select className="c-sel" aria-label="Filter by size" value={f.size} onChange={e => set('size', e.target.value)}><option value="">All sizes</option>{sizeOptions.map(s => <option key={s} value={s}>Size {s}</option>)}</select>
+              <select className="c-sel" aria-label="Sort" value={f.sort} onChange={e => set('sort', e.target.value)}>{SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+              <button className="c-clear" disabled={!dirty} onClick={() => setF(BLANK)}>CLEAR ALL</button>
+            </div>
             <p className="c-count" aria-live="polite">{list.length} {list.length === 1 ? 'glove' : 'gloves'}</p>
           </div>
           {list.length
-            ? <ul className="c-grid"><AnimatePresence mode="popLayout">{list.map((p, i) => <Tile key={p.slug} p={p} i={i} onOpen={open} />)}</AnimatePresence></ul>
+            ? <ul className="c-grid"><AnimatePresence mode="popLayout">{list.map((p, i) => <Tile key={p.slug} p={p} i={i} onOpen={open} formatPrice={formatPrice} />)}</AnimatePresence></ul>
             : <div className="c-empty"><h2>NO GLOVES MATCH.</h2><p>Try a different search or remove a filter.</p><button className="btn dark" onClick={() => setF(BLANK)}>RESET FILTERS</button></div>}
         </div>
       </div>

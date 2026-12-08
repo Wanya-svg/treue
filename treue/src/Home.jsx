@@ -5,13 +5,14 @@ import { gsap } from 'gsap'
 import { ArrowRight, MessageCircle } from 'lucide-react'
 import { gloves, posts, RING_BG, wa } from './data'
 import { byFile } from './content/catalog'
+import { useRegion } from './currency'
 import QuickView from './pages/QuickView'
 import CartDrawer from './pages/CartDrawer'
 import HeroVideo from './HeroVideo'
 
 const ease = [.16,1,.3,1]
 const up = { initial: { y: 60, opacity: 0 }, whileInView: { y: 0, opacity: 1 }, viewport: { once: true }, transition: { duration: .8, ease } }
-const DESKTOP = '(min-width: 900px) and (prefers-reduced-motion: no-preference)'
+const DESKTOP = '(min-width: 1024px) and (prefers-reduced-motion: no-preference)'
 
 function Glove({ g }) {
   const [bad, setBad] = useState(null)
@@ -36,7 +37,7 @@ function Hero() {
       <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.1 }}>
         <p className="sub">Goalkeeper gloves built for grip, reflex and control.</p>
         <div className="row"><Link className="btn blaze" to="/collection">SHOP THE COLLECTION <ArrowRight size={16} /></Link>
-        <button className="btn line" onClick={() => window.lenis ? window.lenis.scrollTo('#range') : document.getElementById('range').scrollIntoView()}>SEE THE RANGE</button></div>
+        <button className="btn line" onClick={() => window.lenis ? window.lenis.scrollTo('#range', { offset: -72 }) : document.getElementById('range')?.scrollIntoView({ behavior: 'smooth' })}>SEE THE RANGE</button></div>
       </motion.div>
     </motion.div>
     <div className="scrollhint">SCROLL<i /></div>
@@ -50,8 +51,10 @@ function Strip({ dir, cls }) {
 }
 function RingFallback({ onSelect, paused }) {
   const step = 360 / gloves.length
+  const CRUISE_SPEED = -(360 / 48) // slow, controlled ~7.5 deg/sec
   const stageRef = useRef(null)
   const angleRef = useRef(0)
+  const velRef = useRef(CRUISE_SPEED)
   const targetRef = useRef(null)
   const activeRef = useRef(null)
   const pausedRef = useRef(paused)
@@ -67,6 +70,7 @@ function RingFallback({ onSelect, paused }) {
     const delta = ((desired - angleRef.current) % 360 + 540) % 360 - 180
     targetRef.current = angleRef.current + delta
     activeRef.current = i
+    velRef.current = 0
     setActive(i)
   }
 
@@ -74,6 +78,7 @@ function RingFallback({ onSelect, paused }) {
     targetRef.current = null
     activeRef.current = null
     touchLockedRef.current = false
+    velRef.current = 0 // ramp smoothly back to cruise speed from rest
     setActive(null)
   }
 
@@ -84,11 +89,17 @@ function RingFallback({ onSelect, paused }) {
       last = now
       if (!pausedRef.current) {
         if (targetRef.current !== null) {
+          // Smoothly ease to the hovered card and hold completely stationary once settled
           const diff = targetRef.current - angleRef.current
-          if (Math.abs(diff) < 0.05) angleRef.current = targetRef.current
-          else angleRef.current += diff * (1 - Math.exp(-8 * dt))
+          if (Math.abs(diff) < 0.08) {
+            angleRef.current = targetRef.current
+          } else {
+            angleRef.current += diff * (1 - Math.exp(-3.8 * dt))
+          }
         } else if (!reducedMotion) {
-          angleRef.current -= (360 / 22) * dt
+          // Smoothly accelerate from 0 back to slow cruise speed on resume
+          velRef.current += (CRUISE_SPEED - velRef.current) * (1 - Math.exp(-2.4 * dt))
+          angleRef.current += velRef.current * dt
         }
       }
       if (stageRef.current) {
@@ -113,10 +124,6 @@ function RingFallback({ onSelect, paused }) {
     <div
       className={`ring3d ${active !== null ? 'is-focused' : ''}`}
       onPointerLeave={(e) => { if (e.pointerType !== 'touch' && !touchLockedRef.current) releaseCard() }}
-      onPointerMove={(e) => {
-        if (e.pointerType === 'touch' || touchLockedRef.current || activeRef.current === null) return
-        if (!e.target.closest?.('.ring-card')) releaseCard()
-      }}
     >
       <div className="ring3d-stage" ref={stageRef}>
         {gloves.map((g, i) => {
@@ -126,7 +133,6 @@ function RingFallback({ onSelect, paused }) {
               type="button"
               key={g.file}
               className={`ring-card ${isActive ? 'is-active' : ''}`}
-              data-cursor="VIEW"
               aria-label={`Quick view ${g.name}`}
               style={{
                 '--angle': `${i * step}deg`,
@@ -136,6 +142,10 @@ function RingFallback({ onSelect, paused }) {
                 if (e.pointerType === 'touch') return
                 touchLockedRef.current = false
                 focusCard(i)
+              }}
+              onPointerLeave={(e) => {
+                if (e.pointerType === 'touch' || touchLockedRef.current) return
+                if (!e.relatedTarget?.closest?.('.ring-card')) releaseCard()
               }}
               onPointerDown={(e) => {
                 lastPointerTypeRef.current = e.pointerType
@@ -182,7 +192,7 @@ function Ring() {
   const openQuick = (g) => { const prod = byFile[g.file]; if (prod) setQuick(prod) }
   return <section id="range" className="ring" ref={ref} style={{ background: RING_BG }}>
     <motion.div {...up}><p className="label center">THE COLLECTION</p><h2 className="display center">PICK YOUR <em>WEAPON</em></h2></motion.div>
-    <motion.div className="outline display" style={{ x }}>COLLECTION COLLECTION</motion.div>
+    <motion.div className="outline display" aria-hidden="true" style={{ x }}>COLLECTION COLLECTION</motion.div>
     <motion.div className="ringbox" style={{ scale }}><Video src="/videos/ring.mp4" className="ringvid" fallback={<RingFallback onSelect={openQuick} paused={!!quick} />} /></motion.div>
     <Link className="btn volt" to="/collection">EXPLORE ALL GLOVES <ArrowRight size={16} /></Link>
     <CartDrawer hidden />
@@ -213,6 +223,9 @@ function Anatomy() {
 }
 function Featured() {
   const ref = useRef(), track = useRef()
+  const [activeIdx, setActiveIdx] = useState(null)
+  const [shiftX, setShiftX] = useState(0)
+  const { formatPrice } = useRegion()
   useLayoutEffect(() => {
     const mm = gsap.matchMedia()
     mm.add(DESKTOP, () => {
@@ -244,10 +257,18 @@ function Featured() {
     })
     return () => mm.revert()
   }, [])
-  const tilt = e => { if (e.pointerType !== 'mouse') return; const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.transform = `perspective(800px) rotateY(${((e.clientX - r.left) / r.width - .5) * 16}deg) rotateX(${-((e.clientY - r.top) / r.height - .5) * 16}deg)` }
-  return <div><section className="featured" ref={ref}><h2 className="display">FEATURED <em>GLOVES</em></h2>
-    <div className="track" ref={track}>{gloves.slice(0, 6).map(g => <Link to={`/collection?glove=${g.name.toLowerCase()}`} key={g.file} className="card" data-cursor="VIEW" style={{ '--a': g.accent }} onPointerMove={tilt} onPointerLeave={e => e.currentTarget.style.transform = ''}>
-      <div><Glove g={g} /></div><h3 className="display">{g.name}</h3><p>PKR {g.price.toLocaleString()}</p></Link>)}</div></section></div>
+
+  const onEnter = (i, e) => {
+    if (e.pointerType === 'touch') return
+    const r = e.currentTarget.getBoundingClientRect()
+    const centerDelta = (window.innerWidth / 2) - (r.left + r.width / 2)
+    setShiftX(Math.max(-22, Math.min(22, Math.round(centerDelta * 0.14))))
+    setActiveIdx(i)
+  }
+
+  return <div><section className="featured" ref={ref} onPointerLeave={() => { setActiveIdx(null); setShiftX(0) }}><h2 className="display">FEATURED <em>GLOVES</em></h2>
+    <div className={`track ${activeIdx !== null ? 'has-focus' : ''}`} ref={track}>{gloves.slice(0, 6).map((g, i) => <Link to={`/collection?glove=${g.name.toLowerCase()}`} key={g.file} className={`card ${activeIdx === i ? 'is-focused' : ''}`} style={{ '--a': g.accent, '--shift': activeIdx === i ? `${shiftX}px` : '0px' }} onPointerEnter={e => onEnter(i, e)} onFocus={e => onEnter(i, e)} onBlur={() => setActiveIdx(null)}>
+      <div><Glove g={g} /></div><h3 className="display">{g.name}</h3><p>{formatPrice(g.price)}</p></Link>)}</div></section></div>
 }
 function Shades() {
   const [i, setI] = useState(0), g = gloves[i]

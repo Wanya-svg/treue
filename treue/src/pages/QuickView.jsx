@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { motion } from 'motion/react'
 import { Check, MessageCircle, ShoppingBag, X } from 'lucide-react'
-import { sizeOptions, pkr, categoryLabel } from '../content/catalog'
+import { sizeOptions, categoryLabel } from '../content/catalog'
+import { useRegion } from '../currency'
 import { wa } from '../data'
 import Rotator from './Rotator'
 import { addToCart, openCart } from './cart'
@@ -14,6 +15,7 @@ export default function QuickView({ p, onClose }) {
   const dlg = useRef(), closeRef = useRef(onClose)
   closeRef.current = onClose
   const [size, setSize] = useState(null), [err, setErr] = useState(false), [added, setAdded] = useState(false)
+  const { formatPrice } = useRegion()
 
   useEffect(() => {
     const prev = document.activeElement, root = dlg.current
@@ -37,14 +39,14 @@ export default function QuickView({ p, onClose }) {
 
   return createPortal(
     <motion.div className="c-ov" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .2 }} onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}>
-      <motion.div className="c-modal" ref={dlg} role="dialog" aria-modal="true" aria-label={`${p.name} quick view`}
+      <motion.div className="c-modal" ref={dlg} role="dialog" aria-modal="true" aria-label={`${p.name} quick view`} data-lenis-prevent
         initial={{ scale: .72, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: .85, opacity: 0 }} transition={{ duration: .45, ease }}>
         <button className="c-x" aria-label="Close quick view" onClick={onClose}><X size={20} /></button>
         <Rotator p={p} />
         <div className="c-body">
           <p className="c-meta">{p.cut} | {categoryLabel(p.category)}</p>
           <h2 className="c-title">{p.name}</h2>
-          <p className="c-price big">{pkr(p.price)}</p>
+          <p className="c-price big">{formatPrice(p.price)}</p>
           <p className="c-desc">{p.description}</p>
           <div>
             <p className="c-lab" id="size-lab">SIZE <span>(placeholder sizes)</span></p>
